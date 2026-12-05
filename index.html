@@ -109,6 +109,14 @@ dialog img{width:100%;max-height:76vh;object-fit:contain;background:#000}
 address{font-style:normal;font-size:18px;color:var(--ink)}
 .howto{margin-top:18px;padding:18px 22px;border-left:2px solid var(--gold);background:#14110c;color:var(--mute)}
 .howto strong{color:var(--ink)}
+.howto h3{margin-bottom:6px}
+.steps{list-style:none;counter-reset:st;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.steps li{counter-increment:st;position:relative;padding-top:44px;color:var(--mute)}
+.steps li::before{content:counter(st);position:absolute;top:0;left:0;width:34px;height:34px;border-radius:50%;border:1px solid var(--gold);color:var(--gold2);display:grid;place-items:center;font:600 20px "Cormorant Garamond",serif}
+.steps li strong{display:block;color:var(--ink);margin-bottom:2px}
+.steps li.key strong{color:var(--gold2)}
+@media(max-width:860px){.steps{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:480px){.steps{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.info{grid-template-columns:minmax(0,1fr)}}
 
 /* chamada final e rodapé */
@@ -148,7 +156,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
           <a class="btn btn-wa" data-wa href="#"><svg><use href="#wa"/></svg>Agendar pelo WhatsApp</a>
           <a class="btn btn-line" href="#galeria">Ver meus trabalhos</a>
         </div>
-        <p class="note">Atendimento de terça a sábado, das 09h às 18h.</p>
+        <p class="note">Atendimento de terça a sábado, das 09h às 18h. Horário reservado mediante sinal de 50%.</p>
       </div>
       <div class="frame">
         <div class="mosaic">
@@ -163,7 +171,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
   <section class="band alt" id="servicos">
     <div class="wrap">
       <h2>Serviços</h2>
-      <p class="lead">Escolha o serviço e me chame no WhatsApp. A mensagem já vai pronta, é só completar o dia e o horário que você prefere.</p>
+      <p class="lead">Escolha o serviço e me chame no WhatsApp. A mensagem já vai pronta, é só completar o dia e o horário que você prefere. O horário é reservado com um sinal de 50% do valor do serviço (<a href="#como-agendar">veja como funciona</a>).</p>
       <div class="grid3">
         <article class="card">
           <svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M18 44c-6 0-9-5-8-12 1-8 3-15 3-21 0-4 3-7 7-7s7 4 7 9c0 7-3 12-3 18 0 4 2 6 2 8 0 3-3 5-8 5Z"/><circle cx="31" cy="8" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="36" cy="13" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="38.5" cy="19" r="1.6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
@@ -213,8 +221,15 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
           <a class="btn btn-line" href="https://www.google.com/maps/search/?api=1&amp;query=Rua+Ministro+Lafaiete+de+Andrade%2C+1372%2C+Nova+Igua%C3%A7u%2C+RJ" target="_blank" rel="noopener">Abrir no mapa</a>
         </div>
       </div>
-      <div class="howto">
-        <strong>Como funciona o agendamento:</strong> você me envia uma mensagem pelo WhatsApp com o serviço, o dia e o horário de preferência. Eu respondo e confirmo o horário com você pessoalmente, pelo próprio WhatsApp. O agendamento só fica garantido depois da minha confirmação.
+      <div class="howto" id="como-agendar">
+        <h3>Como funciona o agendamento</h3>
+        <ol class="steps">
+          <li><strong>Você me chama</strong>Envie pelo WhatsApp o serviço, o dia e o horário de preferência.</li>
+          <li><strong>Eu respondo</strong>Confirmo se o horário está livre e informo o valor do serviço e como pagar.</li>
+          <li class="key"><strong>Sinal de 50%</strong>Para reservar o horário, você paga 50% do valor do serviço.</li>
+          <li><strong>Horário confirmado</strong>Assim que eu receber o sinal, confirmo seu agendamento pelo WhatsApp.</li>
+        </ol>
+        <p style="margin:18px 0 0">O horário só fica reservado depois do pagamento do sinal. Os outros 50% são pagos no dia do atendimento.</p>
       </div>
     </div>
   </section>
