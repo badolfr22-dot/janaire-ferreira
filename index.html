@@ -70,7 +70,7 @@ nav.links a:hover{color:var(--gold2)}
 @media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.mosaic{aspect-ratio:1/.9}}
 
 /* serviços */
-.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:36px}
+.grid3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:36px}
 .card{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:26px 24px;display:flex;flex-direction:column;gap:12px}
 .card p{margin:0;color:var(--mute)}
 .card .btn{margin-top:auto;align-self:flex-start}
@@ -181,15 +181,9 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
         </article>
         <article class="card">
           <svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M14 44V22a3 3 0 0 1 6 0v-6a3 3 0 0 1 6 0v-2a3 3 0 0 1 6 0v4a3 3 0 0 1 6 0v14c0 7-5 12-12 12h-4"/><rect x="21" y="6" width="4" height="6" rx="2" fill="currentColor"/></svg>
-          <h3>Manicure</h3>
-          <p>Cuidado das unhas das mãos e cutículas, com esmaltação no tom que você escolher.</p>
-          <a class="btn btn-line" data-wa="Manicure" href="#"><svg><use href="#wa"/></svg>Agendar manicure</a>
-        </article>
-        <article class="card">
-          <svg class="icon" viewBox="0 0 48 48" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M8 30c0-8 6-14 14-14h10c6 0 9 4 9 9v5c0 3-2 5-5 5H13c-3 0-5-2-5-5Z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 40h30"/><circle cx="35" cy="22" r="2" fill="currentColor"/><circle cx="29" cy="21" r="1.6" fill="currentColor"/></svg>
-          <h3>Pedicure</h3>
-          <p>Cuidado das unhas dos pés e cutículas, com esmaltação para pés bem cuidados no dia a dia.</p>
-          <a class="btn btn-line" data-wa="Pedicure" href="#"><svg><use href="#wa"/></svg>Agendar pedicure</a>
+          <h3>Manicure e pedicure</h3>
+          <p>Cuidado das unhas das mãos e dos pés e das cutículas, com esmaltação no tom que você escolher.</p>
+          <a class="btn btn-line" data-wa="Manicure e pedicure" href="#"><svg><use href="#wa"/></svg>Agendar manicure e pedicure</a>
         </article>
       </div>
     </div>
@@ -285,18 +279,18 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
   document.getElementById("yr").textContent = new Date().getFullYear();
 
   const PHOTOS = [
-    {f:"manicure-3", c:"Manicure", a:"Unhas das mãos com esmalte vermelho, formato arredondado e brilho uniforme"},
+    {f:"manicure-3", c:"Manicure e pedicure", a:"Unhas das mãos com esmalte vermelho, formato arredondado e brilho uniforme"},
     {f:"podologia-2", c:"Podologia", a:"Unha do dedão do pé durante atendimento de podologia, com o pé protegido por luva"},
-    {f:"manicure-1", c:"Manicure", a:"Unhas das mãos em formato quadrado com esmalte cinza amarronzado"},
+    {f:"manicure-1", c:"Manicure e pedicure", a:"Unhas das mãos em formato quadrado com esmalte cinza amarronzado"},
     {f:"podologia-3", c:"Podologia", a:"Unha do dedão do pé limpa e cortada após atendimento de podologia"},
-    {f:"manicure-4", c:"Manicure", a:"Unhas das mãos curtas e quadradas com esmalte preto brilhante"},
+    {f:"manicure-4", c:"Manicure e pedicure", a:"Unhas das mãos curtas e quadradas com esmalte preto brilhante"},
     {f:"podologia-1", c:"Podologia", a:"Dedos do pé com unhas limpas e pele hidratada sobre toalha branca"},
-    {f:"manicure-2", c:"Manicure", a:"Unhas das mãos curtas e arredondadas com esmalte nude bege"},
+    {f:"manicure-2", c:"Manicure e pedicure", a:"Unhas das mãos curtas e arredondadas com esmalte nude bege"},
     {f:"podologia-4", c:"Podologia", a:"Unha do dedão do pé com cantos limpos durante atendimento de podologia"},
-    {f:"manicure-5", c:"Manicure", a:"Unhas das mãos curtas com esmalte nude claro e acabamento brilhante"},
+    {f:"manicure-5", c:"Manicure e pedicure", a:"Unhas das mãos curtas com esmalte nude claro e acabamento brilhante"},
     {f:"podologia-5", c:"Podologia", a:"Unha do dedão do pé durante a limpeza, com fragmentos removidos ao redor"}
   ];
-  const CATS = ["Todos", "Podologia", "Manicure", "Pedicure"];
+  const CATS = ["Todos", "Podologia", "Manicure e pedicure"];
   const filters = document.getElementById("filters");
   const gal = document.getElementById("gal");
   let cur = "Todos", shown = [];
