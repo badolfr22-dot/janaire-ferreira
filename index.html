@@ -77,6 +77,18 @@ nav.links a:hover{color:var(--gold2)}
 .icon{width:46px;height:46px;color:var(--gold)}
 @media(max-width:860px){.grid3{grid-template-columns:minmax(0,1fr)}}
 
+/* horários disponíveis */
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px;margin-top:30px}
+.day{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+.day h3{font-size:22px;margin-bottom:10px}
+.day h3 small{font:600 14px Mulish,sans-serif;color:var(--mute);margin-left:6px}
+.slots{display:flex;flex-wrap:wrap;gap:8px}
+.slot{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--gold);color:var(--gold2);text-decoration:none;font-weight:700;white-space:nowrap}
+.slot:hover{background:var(--gold);color:#17120a}
+.day.full{opacity:.6}
+.day.full p{margin:0;color:var(--mute)}
+.small{font-size:14px;color:var(--mute);margin:18px 0 0}
+
 /* galeria */
 .filters{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0 22px}
 .chip{min-height:44px;padding:8px 18px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 15px Mulish,sans-serif;cursor:pointer}
@@ -140,7 +152,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
   <div class="bar">
     <a class="brand" href="#inicio"><b>Janaire Ferreira</b><small>Espaço Eloim · Nova Iguaçu</small></a>
     <nav class="links" aria-label="Seções">
-      <a href="#servicos">Serviços</a><a href="#galeria">Trabalhos</a><a href="#atendimento">Horários e endereço</a>
+      <a href="#servicos">Serviços</a><a href="#horarios">Horários livres</a><a href="#galeria">Trabalhos</a><a href="#atendimento">Horários e endereço</a>
     </nav>
     <a class="btn btn-wa" data-wa href="#" aria-label="Agendar pelo WhatsApp"><svg><use href="#wa"/></svg><span>Agendar pelo WhatsApp</span></a>
   </div>
@@ -189,7 +201,17 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
     </div>
   </section>
 
-  <section class="band" id="galeria">
+  <section class="band" id="horarios">
+    <div class="wrap">
+      <h2>Horários disponíveis</h2>
+      <p class="lead">Toque no horário que você quer e me chame no WhatsApp. Cada atendimento dura cerca de 1h30. O horário só fica reservado depois da minha confirmação e do sinal de 50%.</p>
+      <div class="days" id="days"></div>
+      <p class="small" id="upd"></p>
+      <p class="small">Fim de ano: posso abrir horários especiais. Se não encontrar um horário bom para você, me chame no WhatsApp.</p>
+    </div>
+  </section>
+
+  <section class="band alt" id="galeria">
     <div class="wrap">
       <h2>Trabalhos da Janaire</h2>
       <p class="lead">Fotos reais de atendimentos feitos por mim. Toque em uma foto para ampliar.</p>
@@ -198,7 +220,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
     </div>
   </section>
 
-  <section class="band alt" id="atendimento">
+  <section class="band" id="atendimento">
     <div class="wrap">
       <h2>Horários e endereço</h2>
       <div class="info">
@@ -228,7 +250,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
     </div>
   </section>
 
-  <section class="band final">
+  <section class="band alt final">
     <div class="wrap">
       <h2>Vamos marcar o seu horário?</h2>
       <p class="lead">Chame no WhatsApp <strong style="white-space:nowrap">(21) 98161-0942</strong> e siga o Espaço Eloim no Instagram.</p>
@@ -264,15 +286,51 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 <script>
 {
   const PHONE = "5521981610942";
-  const waLink = s => {
+  const waLink = (s, dia, hora) => {
     const msg = "Olá, Janaire! Gostaria de agendar um horário.\n\n" +
       "Serviço desejado: " + (s || "") + "\n" +
-      "Dia de preferência: \n" +
-      "Horário de preferência: ";
+      "Dia de preferência: " + (dia || "") + "\n" +
+      "Horário de preferência: " + (hora || "");
     return "https://wa.me/" + PHONE + "?text=" + encodeURIComponent(msg);
   };
+  /* AGENDA: horários livres, sem nomes de clientes. Atualize aqui. */
+  const AGENDA = {
+    atualizado: "2026-12-07",
+    dias: [
+      ["2026-12-08", ["15:00", "16:30"]],
+      ["2026-12-09", ["09:00", "10:30", "12:00", "13:30", "15:00", "16:30"]],
+      ["2026-12-10", ["09:00", "10:30", "16:30"]],
+      ["2026-12-11", ["13:30"]],
+      ["2026-12-12", ["10:30", "16:30"]],
+      ["2026-12-15", ["09:00", "10:30", "15:00", "16:30"]],
+      ["2026-12-16", ["09:00", "10:30", "12:00", "13:30", "15:00", "16:30"]],
+      ["2026-12-17", ["09:00", "10:30", "12:00", "16:30"]],
+      ["2026-12-18", []],
+      ["2026-12-19", ["12:00"]],
+      ["2026-12-22", []],
+      ["2026-12-23", ["12:00", "13:30"]]
+    ]
+  };
+  const WD = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+  const parse = (d, h) => { const [y, m, dd] = d.split("-").map(Number); const [hh, mm] = (h || "23:59").split(":").map(Number); return new Date(y, m - 1, dd, hh, mm); };
+  const ddmm = d => d.slice(8, 10) + "/" + d.slice(5, 7);
+  const cap = w => w[0].toUpperCase() + w.slice(1);
+  const now = new Date();
+  const days = AGENDA.dias.filter(([d]) => parse(d) >= now).map(([d, hs]) => {
+    const wd = WD[parse(d).getDay()];
+    const free = hs.filter(h => parse(d, h) > now);
+    const head = `<h3>${cap(wd)}<small>${ddmm(d)}</small></h3>`;
+    return free.length
+      ? `<div class="day">${head}<div class="slots">${free.map(h =>
+          `<a class="slot" data-wa="" data-dia="${wd}, ${ddmm(d)}" data-hora="${h}" href="#" aria-label="Agendar ${wd}, ${ddmm(d)}, às ${h}">${h.replace(":", "h")}</a>`).join("")}</div></div>`
+      : `<div class="day full">${head}<p>Agenda cheia</p></div>`;
+  });
+  document.getElementById("days").innerHTML = days.length ? days.join("")
+    : `<p class="empty">No momento não há horários livres publicados. Me chame no WhatsApp que a gente encontra um horário.</p>`;
+  document.getElementById("upd").textContent = "Horários atualizados em " + ddmm(AGENDA.atualizado) + ".";
+
   for (const a of document.querySelectorAll("[data-wa]")) {
-    a.href = waLink(a.dataset.wa);
+    a.href = waLink(a.dataset.wa, a.dataset.dia, a.dataset.hora);
     a.target = "_blank";
     a.rel = "noopener";
   }
