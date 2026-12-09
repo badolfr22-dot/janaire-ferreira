@@ -293,47 +293,109 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
       "Horário de preferência: " + (hora || "");
     return "https://wa.me/" + PHONE + "?text=" + encodeURIComponent(msg);
   };
-  /* AGENDA: horários livres, sem nomes de clientes. Atualize aqui. */
-  const AGENDA = {
-    atualizado: "2026-12-07",
-    dias: [
-      ["2026-12-08", ["15:00", "16:30"]],
-      ["2026-12-09", ["09:00", "10:30", "12:00", "13:30", "15:00", "16:30"]],
-      ["2026-12-10", ["09:00", "10:30", "16:30"]],
-      ["2026-12-11", ["13:30"]],
-      ["2026-12-12", ["10:30", "16:30"]],
-      ["2026-12-15", ["09:00", "10:30", "15:00", "16:30"]],
-      ["2026-12-16", ["09:00", "10:30", "12:00", "13:30", "15:00", "16:30"]],
-      ["2026-12-17", ["09:00", "10:30", "12:00", "16:30"]],
-      ["2026-12-18", []],
-      ["2026-12-19", ["12:00"]],
-      ["2026-12-22", []],
-      ["2026-12-23", ["12:00", "13:30"]]
-    ]
+  /* AGENDA: os horários vêm da planilha "Agenda Janaire Ferreira" (Google Planilhas).
+     A Janaire marca cada horário como livre ou ocupado na planilha, e o site lê dela.
+     A planilha precisa estar compartilhada como "qualquer pessoa com o link pode ver".
+     Sem nomes de clientes na planilha, porque ela é pública. */
+  const SHEET_ID = "1q-q8GNaNvrk-vazNjXkJAMFxgUT_04kATdiAVV3i0AM";
+  const SHEET_TAB = "Agenda";
+  const sheetUrl = () => "https://docs.google.com/spreadsheets/d/" + SHEET_ID +
+    "/gviz/tq?tqx=out:csv&headers=1&sheet=" + encodeURIComponent(SHEET_TAB) +
+    "&_=" + Math.floor(Date.now() / 60000);
+
+  const parseCSV = txt => {
+    const rows = []; let row = [], f = "", q = false;
+    for (let i = 0; i < txt.length; i++) {
+      const ch = txt[i];
+      if (q) {
+        if (ch === '"') { if (txt[i + 1] === '"') { f += '"'; i++; } else q = false; }
+        else f += ch;
+      } else if (ch === '"') q = true;
+      else if (ch === ",") { row.push(f); f = ""; }
+      else if (ch === "\n" || ch === "\r") { if (ch === "\r" && txt[i + 1] === "\n") i++; row.push(f); rows.push(row); row = []; f = ""; }
+      else f += ch;
+    }
+    if (f !== "" || row.length) { row.push(f); rows.push(row); }
+    return rows;
+  };
+  const normDate = s => {
+    s = String(s || "").trim(); let m;
+    if ((m = s.match(/^(\d{4})-(\d{2})-(\d{2})/))) return m[1] + "-" + m[2] + "-" + m[3];
+    if ((m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/))) return m[3] + "-" + m[2].padStart(2, "0") + "-" + m[1].padStart(2, "0");
+    return null;
+  };
+  const normTime = s => {
+    const m = String(s || "").trim().match(/^(\d{1,2}):(\d{2})/);
+    return m ? m[1].padStart(2, "0") + ":" + m[2] : null;
+  };
+  /* CSV da planilha -> [[data, [horários livres], temHorarioMarcado], ...] */
+  const agendaFromRows = rows => {
+    if (!rows.length) return [];
+    const cols = rows[0].map(normTime);
+    const out = [];
+    for (const r of rows.slice(1)) {
+      const d = normDate(r[0]); if (!d) continue;
+      const free = []; let marked = false;
+      cols.forEach((t, i) => {
+        if (!t) return;
+        const s = String(r[i] || "").trim().toLowerCase();
+        if (s === "livre") { free.push(t); marked = true; }
+        else if (s === "ocupado") marked = true;
+      });
+      if (marked) out.push([d, free]);
+    }
+    return out;
+  };
+  const loadAgenda = async () => {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 10000);
+    try {
+      const res = await fetch(sheetUrl(), { signal: ctl.signal });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const rows = parseCSV(await res.text());
+      if (!rows.length || !rows[0].some(normTime)) throw new Error("planilha sem cabeçalho de horários");
+      return agendaFromRows(rows);
+    } finally { clearTimeout(timer); }
   };
   const WD = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
   const parse = (d, h) => { const [y, m, dd] = d.split("-").map(Number); const [hh, mm] = (h || "23:59").split(":").map(Number); return new Date(y, m - 1, dd, hh, mm); };
   const ddmm = d => d.slice(8, 10) + "/" + d.slice(5, 7);
   const cap = w => w[0].toUpperCase() + w.slice(1);
-  const now = new Date();
-  const days = AGENDA.dias.filter(([d]) => parse(d) >= now).map(([d, hs]) => {
-    const wd = WD[parse(d).getDay()];
-    const free = hs.filter(h => parse(d, h) > now);
-    const head = `<h3>${cap(wd)}<small>${ddmm(d)}</small></h3>`;
-    return free.length
-      ? `<div class="day">${head}<div class="slots">${free.map(h =>
-          `<a class="slot" data-wa="" data-dia="${wd}, ${ddmm(d)}" data-hora="${h}" href="#" aria-label="Agendar ${wd}, ${ddmm(d)}, às ${h}">${h.replace(":", "h")}</a>`).join("")}</div></div>`
-      : `<div class="day full">${head}<p>Agenda cheia</p></div>`;
+  const wireWA = () => {
+    for (const a of document.querySelectorAll("[data-wa]")) {
+      a.href = waLink(a.dataset.wa, a.dataset.dia, a.dataset.hora);
+      a.target = "_blank";
+      a.rel = "noopener";
+    }
+  };
+  const daysEl = document.getElementById("days"), updEl = document.getElementById("upd");
+  const renderDays = dias => {
+    const now = new Date();
+    const html = [];
+    for (const [d, hs] of dias) {
+      if (parse(d) < now) continue;
+      const wd = WD[parse(d).getDay()];
+      const free = hs.filter(h => parse(d, h) > now);
+      const head = `<h3>${cap(wd)}<small>${ddmm(d)}</small></h3>`;
+      if (free.length) {
+        html.push(`<div class="day">${head}<div class="slots">${free.map(h =>
+          `<a class="slot" data-wa="" data-dia="${wd}, ${ddmm(d)}" data-hora="${h}" href="#" aria-label="Agendar ${wd}, ${ddmm(d)}, às ${h}">${h.replace(":", "h")}</a>`).join("")}</div></div>`);
+      } else if (!hs.length) {
+        html.push(`<div class="day full">${head}<p>Agenda cheia</p></div>`);
+      }
+    }
+    daysEl.innerHTML = html.length ? html.join("")
+      : `<p class="empty">No momento não há horários livres publicados. Me chame no WhatsApp que a gente encontra um horário.</p>`;
+    updEl.textContent = "A lista acompanha a agenda da Janaire e muda conforme os horários são reservados.";
+    wireWA();
+  };
+  daysEl.innerHTML = `<p class="empty">Carregando os horários…</p>`;
+  loadAgenda().then(renderDays).catch(() => {
+    daysEl.innerHTML = `<p class="empty">Não consegui carregar os horários agora. Me chame no WhatsApp que eu confirmo o melhor horário para você.</p>`;
+    updEl.textContent = "";
   });
-  document.getElementById("days").innerHTML = days.length ? days.join("")
-    : `<p class="empty">No momento não há horários livres publicados. Me chame no WhatsApp que a gente encontra um horário.</p>`;
-  document.getElementById("upd").textContent = "Horários atualizados em " + ddmm(AGENDA.atualizado) + ".";
 
-  for (const a of document.querySelectorAll("[data-wa]")) {
-    a.href = waLink(a.dataset.wa, a.dataset.dia, a.dataset.hora);
-    a.target = "_blank";
-    a.rel = "noopener";
-  }
+  wireWA();
   document.getElementById("yr").textContent = new Date().getFullYear();
 
   const PHOTOS = [
